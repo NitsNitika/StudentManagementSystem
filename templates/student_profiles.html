@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Profiles - SMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F1F5FB;
+            padding: 14px;
+            color: #172554;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 15px;
+            min-height: calc(100vh - 28px);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            min-width: 255px;
+            background: #1E3A8A;
+            border-radius: 20px;
+            padding: 20px 15px;
+            max-height: calc(100vh - 28px);
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 20px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ffffff33;
+        }
+
+        .logo-icon {
+            font-size: 38px;
+        }
+
+        .logo h2 {
+            color: white;
+            font-size: 28px;
+        }
+
+        .logo p {
+            color: #CBD5E1;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 16px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #3563ED;
+        }
+
+        .menu span {
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .page-title h1 {
+            font-size: 38px;
+            color: #102E78;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            font-size: 17px;
+            color: #64748B;
+        }
+
+        /* SEARCH AND FILTERS */
+
+        .filters {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filters input,
+        .filters select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 14px;
+            background: #FFFFFF;
+            color: #172554;
+            outline: none;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .filter-group select {
+            width: 150px;
+        }
+
+        .search-btn {
+            height: 44px;
+            padding: 0 25px;
+            border: none;
+            border-radius: 10px;
+            background: #2563EB;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover {
+             background: #1e40af;
+    border-color: #1e40af;
+        }
+        .clear-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+     height: 44px;
+     padding: 0 25px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clear-btn:hover {
+    background: #1e40af;
+}
+
+.clear-btn:focus,
+.clear-btn:active {
+    text-decoration: none;
+}
+
+        /* DIRECTORY LAYOUT */
+
+        .directory-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 20px;
+            border-top: 1px solid #E5EAF2;
+            padding-top: 22px;
+        }
+
+        .directory-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 10px;
+        }
+
+        .directory-heading h2 {
+            font-size: 25px;
+            color: #102E78;
+        }
+
+        .count-badge {
+            background: #E7EFFF;
+            color: #1747B5;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* STUDENT CARDS */
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .student-card {
+            border: 1px solid #DBEAFE;
+            border-radius: 18px;
+            padding: 17px;
+            box-shadow: 0 3px 8px rgba(20,50,100,0.06);
+            background: #FFFFFF;
+            min-width: 0;
+            transition: 0.2s;
+        }
+
+        .student-card:hover {
+            border-color: #93C5FD;
+            box-shadow: 0 5px 14px rgba(37,99,235,0.12);
+        }
+
+        .student-card.selected {
+            border: 2px solid #3B82F6;
+            background: #EFF6FF;
+        }
+
+        .student-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E1E8F2;
+        }
+
+        .avatar {
+            width: 58px;
+            height: 58px;
+            min-width: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #DBEAFE;
+            color: #1555C0;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .student-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-info h3 {
+            font-size: 16px;
+            color: #10234E;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .student-info p {
+            font-size: 13px;
+            color: #52627D;
+            overflow-wrap: anywhere;
+        }
+
+        .type-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #DBEAFE;
+            color: #1555C0;
+            flex-shrink: 0;
+        }
+
+        .type-badge.pg {
+            background: #F3E8FF;
+            color: #7E22CE;
+        }
+
+        .student-details {
+            padding: 15px 3px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 14px;
+            color: #263754;
+        }
+
+        .view-btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 10px;
+            background: #2563EB;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .view-btn:hover {
+            background: #1D4ED8;
+        }
+
+        /* SELECTED STUDENT OVERVIEW */
+
+        .overview {
+            border: 1px solid #DBEAFE;
+            border-radius: 18px;
+            overflow: hidden;
+            height: fit-content;
+            box-shadow: 0 3px 8px rgba(20,50,100,0.06);
+            background: #FFFFFF;
+        }
+
+        .overview-heading {
+            padding: 17px;
+            background: #E9F1FF;
+            color: #102E78;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .overview-body {
+            padding: 20px;
+        }
+
+        .overview-student {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #E1E8F2;
+        }
+
+        .overview-avatar {
+            width: 75px;
+            height: 75px;
+            min-width: 75px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #DBEAFE;
+            color: #1555C0;
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .overview-student h3 {
+            font-size: 19px;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .overview-student p {
+            color: #64748B;
+            font-size: 14px;
+        }
+
+        .overview-details {
+            padding: 18px 0;
+            border-bottom: 1px solid #E1E8F2;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            width: fit-content;
+            background: #DCFCE7;
+            color: #15803D;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .progress-section {
+            padding: 18px 0;
+        }
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            height: 13px;
+            background: #E2E8F0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2563EB;
+            border-radius: 20px;
+        }
+
+        .full-profile-btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 13px;
+            border: 1px solid #2563EB;
+            border-radius: 10px;
+            color: #1555C0;
+            font-weight: 700;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .full-profile-btn:hover {
+            background: #EFF6FF;
+        }
+
+        .empty-message {
+            padding: 35px;
+            text-align: center;
+            color: #64748B;
+            background: #F8FAFC;
+            border-radius: 12px;
+            grid-column: 1 / -1;
+        }
+        .back-dashboard-btn {
+    display: inline-block;
+    background: #315ff5;
+    color: white;
+    padding: 18px 30px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 35px;
+    transition: 0.2s;
+}
+
+.back-dashboard-btn:hover {
+    background: #214bd1;
+}
+        /* RESPONSIVE DESIGN */
+
+        @media(max-width:1200px) {
+            .directory-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .student-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .overview {
+                max-width: none;
+            }
+        }
+
+        @media(max-width:850px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                max-height: 400px;
+            }
+
+            .student-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .page-title h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media(max-width:550px) {
+            .student-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .filter-group select {
+                width: 60%;
+            }
+
+            .main {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+        <div class="back-dashboard-wrapper">
+    <a href="/dashboard" class="back-dashboard-btn">
+        Back to Dashboard
+    </a>
+</div>
+
+        <div class="page-title">
+            <h1>Student Profiles</h1>
+            <p>View individual student information and academic progress</p>
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+
+        <form method="GET" action="/student-profiles" class="filters">
+
+            <div class="search-box">
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="🔍 Find a student..."
+                    value="{{ search }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Course Type:</label>
+                <select name="course_type">
+                    <option value="ALL" {% if course_type == 'ALL' %}selected{% endif %}>All</option>
+                    <option value="UG" {% if course_type == 'UG' %}selected{% endif %}>UG</option>
+                    <option value="PG" {% if course_type == 'PG' %}selected{% endif %}>PG</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Semester:</label>
+                <select name="semester">
+                    <option value="ALL" {% if semester == 'ALL' %}selected{% endif %}>All</option>
+
+                    {% for sem in range(1, 7) %}
+                    <option value="{{ sem }}" {% if semester == sem|string %}selected{% endif %}>
+                        {{ sem }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit" class="search-btn">Search</button>
+           <button type="button" class="clear-btn" onclick="clearStudentSearch()">
+    Clear
+</button>
+        </form>
+
+        <!-- DIRECTORY AND OVERVIEW -->
+
+        <div class="directory-layout">
+
+            <section>
+
+                <div class="directory-heading">
+                    <h2>👥 Student Directory</h2>
+                    <span class="count-badge">{{ students|length }} students</span>
+                </div>
+
+                <div class="student-grid">
+
+                    {% for student in students %}
+
+                    <div class="student-card
+                        {% if selected_student and selected_student.id == student.id %}
+                            selected
+                        {% endif %}">
+
+                        <div class="student-top">
+
+                            <div class="avatar">
+                                {{ student.name[:2]|upper }}
+                            </div>
+
+                            <div class="student-info">
+                                <h3>{{ student.name }}</h3>
+                                <p>{{ student.student_code or 'No Register Number' }}</p>
+                            </div>
+
+                            <span class="type-badge
+                                {% if student.course_type == 'PG' %}pg{% endif %}">
+                                {{ student.course_type or 'N/A' }}
+                            </span>
+
+                        </div>
+
+                        <div class="student-details">
+                            <div>
+                                🎓 &nbsp; Course:
+                                <strong>{{ student.course or '-' }}</strong>
+                            </div>
+
+                            <div>
+                                📅 &nbsp; Semester:
+                                <strong>{{ student.semester or '-' }}</strong>
+                            </div>
+                        </div>
+
+                        <a class="view-btn"
+                           href="{{ url_for('student_profiles',
+                               q=search,
+                               course_type=course_type,
+                               semester=semester,
+                               selected_id=student.id) }}">
+                            ◉ &nbsp; View Profile
+                        </a>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="empty-message">
+                        No students found. Try changing your search or filters.
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- SELECTED STUDENT OVERVIEW -->
+
+            <aside class="overview">
+
+                <div class="overview-heading">
+                    👤 &nbsp; Selected Student Overview
+                </div>
+
+                <div class="overview-body">
+
+                    {% if selected_student %}
+
+                    <div class="overview-student">
+
+                        <div class="overview-avatar">
+                            {{ selected_student.name[:2]|upper }}
+                        </div>
+
+                        <div>
+                            <h3>{{ selected_student.name }}</h3>
+                            <p>{{ selected_student.student_code or '-' }}</p>
+                            <p>
+                                {{ selected_student.course_type or 'N/A' }}
+                                &nbsp;
+                                {{ selected_student.course or '' }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="overview-details">
+
+                        <div>
+                            🎓 &nbsp; Course:
+                            <strong>{{ selected_student.course or '-' }}</strong>
+                        </div>
+
+                        <div>
+                            📚 &nbsp; Course Type:
+                            <strong>
+                                {% if selected_student.course_type == 'UG' %}
+                                    Undergraduate (UG)
+                                {% elif selected_student.course_type == 'PG' %}
+                                    Postgraduate (PG)
+                                {% else %}
+                                    Not Set
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div>
+                            📅 &nbsp; Current Semester:
+                            <strong>{{ selected_student.semester or '-' }}</strong>
+                        </div>
+
+                        <div>
+                            ✉️ &nbsp; Email:
+                            <strong>{{ selected_student.email or '-' }}</strong>
+                        </div>
+
+                        <span class="status">
+                            ✓ Student Record Available
+                        </span>
+
+                    </div>
+
+                    <div class="progress-section">
+
+                        <div class="progress-heading">
+                            <span>Attendance</span>
+                            <span>{{ attendance_percentage }}%</span>
+                        </div>
+
+                        <div class="progress">
+                            <div class="progress-bar"
+                                 style="width: {{ attendance_percentage }}%">
+                            </div>
+                        </div>
+
+                        <div class="progress-heading">
+                            <span>Academic Performance</span>
+                            <span>{{ academic_performance }}%</span>
+                        </div>
+
+                        <div class="progress">
+                            <div class="progress-bar"
+                                 style="width: {{ [academic_performance, 100]|min }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <a href="/edit/{{ selected_student.id }}"
+                       class="full-profile-btn">
+                        👤 &nbsp; Edit Full Profile
+                    </a>
+
+                    {% else %}
+
+                    <div class="empty-message">
+                        No student selected. Add a student or change your filters.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+</div>
+<script>
+function clearStudentSearch() {
+    // Clear the search input
+    document.querySelector('input[name="q"]').value = '';
+
+    // Reset Course Type
+    document.querySelector('select[name="course_type"]').value = 'ALL';
+
+    // Reset Semester
+    document.querySelector('select[name="semester"]').value = 'ALL';
+
+    // Reload the page without search or filter parameters
+    window.location.href = window.location.pathname;
+}
+</script>
+
+</body>
+</html>

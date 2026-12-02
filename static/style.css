@@ -1182,3 +1182,25 @@ body {
         padding: 30px 18px 25px;
     }
 }
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+}
+
+.main-layout {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+.sidebar {
+    min-height: 100vh;
+    height: auto;
+    align-self: stretch;
+    flex-shrink: 0;
+}

@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Assignment Management | SMS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5fb;
+    color: #172554;
+    padding: 20px;
+}
+
+.dashboard {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+}
+
+.main {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+    background: #fff;
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #e8edf5;
+    box-shadow: 0 4px 18px rgba(0,0,0,.07);
+}
+
+/* BACK TO DASHBOARD */
+
+.top-navigation {
+    margin-bottom: 30px;
+}
+
+.back-dashboard-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2860ed;
+    color: #fff;
+    text-decoration: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: .3s ease;
+}
+
+.back-dashboard-btn:hover {
+    background: #174bc5;
+    color: #fff;
+}
+
+/* HEADER */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+h1 {
+    font-size: 36px;
+    color: #1e3a8a;
+    margin-bottom: 7px;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.add-btn {
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.add-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+    margin: 30px 0;
+}
+
+.stat-card {
+    background: #f8fafc;
+    padding: 27px 15px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.stat-card h2 {
+    font-size: 36px;
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    color: #475569;
+    font-size: 15px;
+}
+
+/* ASSIGNMENT SECTION */
+
+.section {
+    margin-top: 25px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 25px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* FILTERS */
+
+.assignment-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.assignment-filter label {
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.assignment-filter select {
+    min-width: 165px;
+    padding: 11px 35px 11px 13px;
+    border: 1px solid #dbe4f0;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #1e3a8a;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.assignment-filter select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb20;
+}
+
+.count {
+    background: #e7efff;
+    color: #1747b5;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* TABLE */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th {
+    background: #eaf1ff;
+    color: #173b85;
+    padding: 17px 14px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #e8edf5;
+    font-size: 14px;
+    color: #334155;
+    vertical-align: middle;
+}
+
+tbody tr:hover {
+    background: #f8faff;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* UG / PG BADGES */
+
+.course {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #dbeafe;
+    color: #1554cf;
+}
+
+.course.pg {
+    background: #eee7ff;
+    color: #6d28d9;
+}
+
+/* STATUS BADGES */
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status.upcoming {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status.active {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.status.overdue {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status.completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* ACTION BUTTONS */
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.action-buttons form {
+    margin: 0;
+}
+
+.edit-btn,
+.delete-btn,
+.complete-btn,
+.reopen-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: all .2s ease;
+}
+
+.edit-btn {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.edit-btn:hover {
+    background: #16a34a;
+    color: #fff;
+}
+
+.complete-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.complete-btn:hover {
+    background: #2563eb;
+    color: #fff;
+}
+
+.reopen-btn {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.reopen-btn:hover {
+    background: #64748b;
+    color: #fff;
+}
+
+.delete-btn {
+    gap: 6px;
+    background: #fff1f2;
+    color: #e11d48;
+    border-color: #fecdd3;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+}
+
+/* EMPTY STATE */
+
+.empty {
+    text-align: center;
+    padding: 55px 15px;
+    color: #64748b;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.empty h3 {
+    margin-bottom: 10px;
+    color: #1e3a8a;
+}
+
+/* FLASH MESSAGES */
+
+.toast-container {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 11000;
+}
+
+.toast {
+    min-width: 300px;
+    padding: 16px 22px;
+    background: #fff;
+    color: #166534;
+    border-left: 5px solid #22c55e;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    animation: slideIn .4s ease;
+}
+
+.toast.error {
+    color: #991b1b;
+    border-left-color: #ef4444;
+}
+
+.toast.hide {
+    animation: slideOut .4s ease forwards;
+}
+
+.toast-icon {
+    font-size: 22px;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    to {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+}
+
+/* DELETE MODAL */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.55);
+    backdrop-filter: blur(3px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.delete-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 430px;
+    padding: 32px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.delete-icon {
+    width: 65px;
+    height: 65px;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 20px;
+}
+
+.delete-modal h2 {
+    color: #1e3a8a;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.delete-modal p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancel-modal-btn {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.confirm-delete-btn {
+    background: #dc2626;
+    color: #fff;
+}
+
+.confirm-delete-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1200px) {
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width: 900px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 760px) {
+    body {
+        padding: 10px;
+    }
+
+    .main {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+    }
+
+    .heading-actions {
+        width: 100%;
+    }
+
+    .top-navigation {
+        margin-bottom: 22px;
+    }
+
+    .assignment-filter {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .assignment-filter select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media(max-width: 480px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .heading-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .delete-modal {
+        padding: 24px 18px;
+    }
+
+    .toast {
+        min-width: auto;
+        max-width: calc(100vw - 40px);
+    }
+
+    .back-dashboard-btn {
+        padding: 12px 18px;
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<main class="main">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <div class="top-navigation">
+        <a href="/dashboard" class="back-dashboard-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-header">
+
+        <div>
+            <h1>Assignment Management</h1>
+
+            <p class="subtitle">
+                Manage UG and PG student assignments
+            </p>
+        </div>
+
+        <a class="add-btn"
+           href="{{ url_for('assignment_management.create_assignment') }}">
+            + Add New Assignment
+        </a>
+
+    </div>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h2>{{ total_assignments }}</h2>
+            <p>Total Assignments</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ upcoming_assignments }}</h2>
+            <p>Upcoming Assignments</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ active_assignments }}</h2>
+            <p>Active Assignments</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ overdue_assignments }}</h2>
+            <p>Overdue Assignments</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>{{ completed_assignments }}</h2>
+            <p>Completed Assignments</p>
+        </div>
+
+    </section>
+
+    <!-- ASSIGNMENT LIST -->
+
+    <section class="section">
+
+        <div class="section-heading">
+
+            <h2>📚 Assignment List</h2>
+
+            <div class="heading-actions">
+
+                <!-- COURSE FILTER -->
+
+                <div class="assignment-filter">
+
+                    <label for="courseFilter">Course:</label>
+
+                    <select id="courseFilter"
+                            onchange="filterAssignments()">
+
+                        <option value="ALL">All Assignments</option>
+                        <option value="UG">UG Assignments</option>
+                        <option value="PG">PG Assignments</option>
+
+                    </select>
+
+                </div>
+
+                <!-- STATUS FILTER -->
+
+                <div class="assignment-filter">
+
+                    <label for="statusFilter">Status:</label>
+
+                    <select id="statusFilter"
+                            onchange="filterAssignments()">
+
+                        <option value="ALL">All Statuses</option>
+                        <option value="UPCOMING">Upcoming</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="OVERDUE">Overdue</option>
+                        <option value="COMPLETED">Completed</option>
+
+                    </select>
+
+                </div>
+
+                <span class="count" id="assignmentCount">
+                    {{ assignments|length }} Assignments
+                </span>
+
+            </div>
+
+        </div>
+
+        {% if assignments %}
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Assignment</th>
+                        <th>Course</th>
+                        <th>Subject</th>
+                        <th>Assigned Date</th>
+                        <th>Due Date</th>
+                        <th>Total Marks</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for item in assignments %}
+
+                    <tr class="assignment-row"
+                        data-course="{{ item.course_type|upper }}"
+                        data-status="{{ item.status|upper }}">
+
+                        <td>
+                            <strong>{{ item.title }}</strong>
+
+                            {% if item.description %}
+                                <br>
+                                <small>{{ item.description }}</small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            <span class="course {{ 'pg' if item.course_type|upper == 'PG' else '' }}">
+                                {{ item.course_type }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ item.subject_name }}
+
+                            {% if item.subject_code %}
+                                <br>
+                                <small>{{ item.subject_code }}</small>
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ item.assigned_date }}</td>
+
+                        <td>{{ item.due_date }}</td>
+
+                        <td>{{ item.total_marks }}</td>
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            <span class="status {{ item.status|lower }}">
+                                {{ item.status }}
+                            </span>
+
+                        </td>
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <!-- EDIT -->
+
+                                <a href="{{ url_for(
+                                    'assignment_management.edit_assignment',
+                                    assignment_id=item.id
+                                ) }}"
+                                   class="edit-btn">
+                                    Edit
+                                </a>
+
+                                <!-- COMPLETE / REOPEN -->
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'assignment_management.toggle_assignment_completion',
+                                          assignment_id=item.id
+                                      ) }}">
+
+                                    {% if item.is_completed %}
+
+                                        <button type="submit"
+                                                class="reopen-btn">
+                                            Reopen
+                                        </button>
+
+                                    {% else %}
+
+                                        <button type="submit"
+                                                class="complete-btn">
+                                            Mark Completed
+                                        </button>
+
+                                    {% endif %}
+
+                                </form>
+
+                                <!-- DELETE -->
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'assignment_management.delete_assignment',
+                                          assignment_id=item.id
+                                      ) }}"
+                                      onsubmit="return showDeleteModal(this);">
+
+                                    <button type="submit"
+                                            class="delete-btn">
+                                        🗑️ Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+
+            <h3>No Assignments Created Yet</h3>
+
+            <p>
+                Click Add New Assignment to create your first assignment.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</div>
+
+<!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+{% if messages %}
+
+<div class="toast-container" id="toastContainer">
+
+    {% for category, message in messages %}
+
+    <div class="toast {{ category }}">
+
+        <span class="toast-icon">
+
+            {% if category == 'success' %}
+                ✓
+            {% else %}
+                ⚠
+            {% endif %}
+
+        </span>
+
+        <span>{{ message }}</span>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+{% endwith %}
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div class="modal-overlay" id="deleteModal">
+
+    <div class="delete-modal">
+
+        <div class="delete-icon">🗑️</div>
+
+        <h2>Delete Assignment?</h2>
+
+        <p>
+            Are you sure you want to delete this assignment?
+            This action cannot be undone.
+        </p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="cancel-modal-btn"
+                    onclick="closeDeleteModal()">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="confirm-delete-btn"
+                    id="confirmDeleteBtn"
+                    onclick="confirmDelete()">
+                Yes, Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+/* COURSE AND STATUS FILTER */
+
+function filterAssignments() {
+
+    const selectedCourse =
+        document.getElementById("courseFilter").value;
+
+    const selectedStatus =
+        document.getElementById("statusFilter").value;
+
+    const rows =
+        document.querySelectorAll(".assignment-row");
+
+    let visibleCount = 0;
+
+    rows.forEach(function(row) {
+
+        const courseMatches =
+            selectedCourse === "ALL" ||
+            row.dataset.course === selectedCourse;
+
+        const statusMatches =
+            selectedStatus === "ALL" ||
+            row.dataset.status === selectedStatus;
+
+        if (courseMatches && statusMatches) {
+
+            row.style.display = "";
+            visibleCount++;
+
+        } else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+    document.getElementById("assignmentCount").textContent =
+        visibleCount +
+        (visibleCount === 1 ? " Assignment" : " Assignments");
+
+}
+
+
+/* DELETE CONFIRMATION */
+
+let deleteForm = null;
+
+const deleteModal =
+    document.getElementById("deleteModal");
+
+const confirmButton =
+    document.getElementById("confirmDeleteBtn");
+
+
+/* OPEN MODAL */
+
+function showDeleteModal(form) {
+
+    deleteForm = form;
+
+    confirmButton.disabled = false;
+    confirmButton.textContent = "Yes, Delete";
+
+    deleteModal.classList.add("show");
+
+    document.body.style.overflow = "hidden";
+
+    return false;
+
+}
+
+
+/* CLOSE MODAL */
+
+function closeDeleteModal() {
+
+    deleteModal.classList.remove("show");
+
+    document.body.style.overflow = "";
+
+    deleteForm = null;
+
+}
+
+
+/* CONFIRM DELETE */
+
+function confirmDelete() {
+
+    if (!deleteForm) {
+        return;
+    }
+
+    const formToSubmit = deleteForm;
+
+    deleteForm = null;
+
+    confirmButton.disabled = true;
+    confirmButton.textContent = "Deleting...";
+
+    HTMLFormElement.prototype.submit.call(formToSubmit);
+
+}
+
+
+/* CLOSE ON OUTSIDE CLICK */
+
+deleteModal.addEventListener("click", function(event) {
+
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+
+});
+
+
+/* CLOSE USING ESCAPE */
+
+document.addEventListener("keydown", function(event) {
+
+    if (
+        event.key === "Escape" &&
+        deleteModal.classList.contains("show")
+    ) {
+        closeDeleteModal();
+    }
+
+});
+
+
+/* SUCCESS / ERROR TOAST */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const toastContainer =
+        document.getElementById("toastContainer");
+
+    if (toastContainer) {
+
+        setTimeout(function() {
+
+            toastContainer.querySelectorAll(".toast")
+                .forEach(function(toast) {
+
+                    toast.classList.add("hide");
+
+                });
+
+            setTimeout(function() {
+
+                toastContainer.remove();
+
+            }, 400);
+
+        }, 3000);
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

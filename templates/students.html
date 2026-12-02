@@ -227,6 +227,14 @@
             background: #15803d;
         }
 
+        .reset-btn {
+            background: #f59e0b;
+        }
+
+        .reset-btn:hover {
+            background: #d97706;
+        }
+
         .delete-btn {
             background: #ef2029;
         }
@@ -240,7 +248,8 @@
             color: #6b7b91;
         }
 
-        /* Compact delete confirmation popup */
+        /* Delete confirmation popup */
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -342,6 +351,7 @@
         }
 
         /* Toast notification */
+
         .toast {
             position: fixed;
             top: 18px;
@@ -546,6 +556,7 @@
                     <th>Semester</th>
                     <th>Course Type</th>
                     <th>Edit</th>
+                    <th>Reset Password</th>
                     <th>Delete</th>
                 </tr>
             </thead>
@@ -585,6 +596,14 @@
                     </td>
 
                     <td>
+                        <a
+                            href="{{ url_for('reset_student_password', id=student['id']) }}"
+                            class="action-btn reset-btn">
+                            Reset Password
+                        </a>
+                    </td>
+
+                    <td>
                         <button
                             type="button"
                             class="action-btn delete-btn"
@@ -597,7 +616,7 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="8" class="empty-row">
+                    <td colspan="9" class="empty-row">
                         No students found. Add your first student above.
                     </td>
                 </tr>
@@ -607,7 +626,7 @@
     </div>
 </div>
 
-<!-- Compact Delete Confirmation -->
+<!-- Delete Confirmation Popup -->
 <div class="modal-overlay" id="deleteModal"
      role="dialog" aria-modal="true"
      aria-labelledby="deleteTitle">
@@ -650,13 +669,14 @@
     const deleteStudentForm = document.getElementById("deleteStudentForm");
     const deleteStudentName = document.getElementById("deleteStudentName");
 
-    // Filter without changing any saved student data.
+    // Filter students by UG or PG.
     filter.addEventListener("change", function () {
         const selectedType = this.value;
         const rows = tableBody.querySelectorAll("tr[data-course-type]");
 
         rows.forEach(function (row) {
             const rowType = row.dataset.courseType;
+
             row.style.display =
                 selectedType === "ALL" || rowType === selectedType
                     ? ""
@@ -664,7 +684,7 @@
         });
     });
 
-    // Open the compact delete confirmation.
+    // Open delete confirmation.
     function openDeleteModal(button) {
         const studentId = button.dataset.studentId;
         const studentName = button.dataset.studentName;
@@ -679,21 +699,21 @@
         deleteModal.classList.remove("show");
     }
 
-    // Close when clicking outside the popup.
+    // Close popup when clicking outside.
     deleteModal.addEventListener("click", function (event) {
         if (event.target === deleteModal) {
             closeDeleteModal();
         }
     });
 
-    // Close with Escape.
+    // Close popup using Escape.
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closeDeleteModal();
         }
     });
 
-    // Display a small toast for Flask flash messages.
+    // Display Flask flash messages as toast notifications.
     document.querySelectorAll(".flash-message[data-flash]").forEach(function (messageElement) {
         const category = messageElement.dataset.flash;
         const message = messageElement.dataset.message;
@@ -714,12 +734,14 @@
         close.type = "button";
         close.textContent = "×";
         close.setAttribute("aria-label", "Close notification");
+
         close.onclick = function () {
             toast.remove();
         };
 
         toast.append(icon, text, close);
         document.body.appendChild(toast);
+
         messageElement.remove();
 
         setTimeout(function () {

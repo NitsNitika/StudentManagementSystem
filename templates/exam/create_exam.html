@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Exam - SMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F1F5FB;
+            padding: 14px;
+            color: #172554;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 20px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .heading {
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #102E78;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #64748B;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #263754;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            color: #172554;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            border-top: 1px solid #E2E8F0;
+            padding-top: 25px;
+        }
+
+        .btn {
+            padding: 13px 25px;
+            border-radius: 9px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .save-btn {
+            background: #2563EB;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #1D4ED8;
+        }
+
+        .cancel-btn {
+            background: #E2E8F0;
+            color: #334155;
+        }
+
+        .flash {
+            background: #FEE2E2;
+            color: #B91C1C;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width:650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>🎓 Create New Examination</h1>
+        <p>Enter examination details and schedule a new exam.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST"
+          action="{{ url_for('exam_management.create_exam') }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Exam Name *</label>
+                <input type="text"
+                       name="exam_name"
+                       placeholder="Example: First Internal Examination"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Exam Type *</label>
+                <select name="exam_type" required>
+                    <option value="">Select Exam Type</option>
+                    <option value="Internal">Internal</option>
+                    <option value="Mid-Term">Mid-Term</option>
+                    <option value="Final">Final Examination</option>
+                    <option value="Practical">Practical</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Course Type *</label>
+                <select name="course_type" id="course_type"
+                        onchange="filterOptions()" required>
+                    <option value="">Select Course Type</option>
+                    <option value="UG">Undergraduate (UG)</option>
+                    <option value="PG">Postgraduate (PG)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Course *</label>
+                <select name="course" id="course" required>
+                    <option value="">Select Course</option>
+
+                    {% for item in courses %}
+                    <option value="{{ item.course }}"
+                            data-type="{{ item.course_type|upper }}">
+                        {{ item.course }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Semester *</label>
+                <select name="semester" required>
+                    <option value="">Select Semester</option>
+                    {% for sem in range(1, 7) %}
+                    <option value="{{ sem }}">Semester {{ sem }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Subject *</label>
+                <select name="subject_name" id="subject" required>
+                    <option value="">Select Subject</option>
+
+                    {% for item in subjects %}
+                    <option value="{{ item.subject_name }}"
+                            data-type="{{ item.course_type|upper }}">
+                        {{ item.subject_name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Examination Date *</label>
+                <input type="date" name="exam_date" required>
+            </div>
+
+            <div class="form-group">
+                <label>Start Time *</label>
+                <input type="time" name="start_time" required>
+            </div>
+
+            <div class="form-group">
+                <label>Duration (Minutes) *</label>
+                <input type="number"
+                       name="duration_minutes"
+                       min="1"
+                       placeholder="Example: 180"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Total Marks *</label>
+                <input type="number"
+                       name="total_marks"
+                       min="1"
+                       placeholder="Example: 100"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Passing Marks *</label>
+                <input type="number"
+                       name="passing_marks"
+                       min="0"
+                       placeholder="Example: 35"
+                       required>
+            </div>
+
+            <div class="form-group full">
+                <label>Examination Instructions</label>
+                <textarea name="instructions"
+                          placeholder="Enter examination instructions..."></textarea>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+
+            <a href="{{ url_for('exam_management.exams') }}"
+               class="btn cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn save-btn">
+                + Create Examination
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+
+function filterOptions() {
+
+    const type = document.getElementById("course_type").value;
+
+    ["course", "subject"].forEach(function(id) {
+
+        const select = document.getElementById(id);
+
+        select.value = "";
+
+        Array.from(select.options).forEach(function(option) {
+
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            option.hidden = option.dataset.type !== type;
+
+        });
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

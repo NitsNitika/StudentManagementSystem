@@ -24,23 +24,27 @@
             text-decoration: none;
         }
 
-        /* SIDEBAR */
-
         .dashboard-container {
-            display: flex;
-            gap: 20px;
-            min-height: 100vh;
-        }
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+}
 
         .sidebar {
             width: 280px;
             min-width: 280px;
-            min-height: 100vh;
             background: #1e3a8a;
             border-radius: 20px;
             padding: 25px;
             box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+             min-height: 100vh;
+             height: 100vh;
+             box-sizing: border-box;
         }
+        .sidebar-content {
+    min-height: 100vh;
+    height: 100%;
+}
 
         .logo-section {
             display: flex;
@@ -94,14 +98,10 @@
             font-size: 22px;
         }
 
-        /* RIGHT AREA */
-
         .right-area {
-            flex: 1;
-            min-width: 0;
-        }
-
-        /* DATABASE HEADER */
+            width: 100%;
+    min-width: 0;
+}
 
         .database-header {
             background: white;
@@ -147,8 +147,6 @@
             color: #7183a4;
             font-size: 12px;
         }
-
-        /* SUMMARY CARDS */
 
         .summary-cards {
             display: grid;
@@ -254,8 +252,6 @@
             font-size: 13px;
         }
 
-        /* DATABASE TABS */
-
         .database-tabs {
             display: flex;
             flex-wrap: wrap;
@@ -294,8 +290,6 @@
             font-size: 16px;
         }
 
-        /* TABLE PANEL */
-
         .table-panel {
             background: white;
             border: 1px solid #edf1f8;
@@ -325,8 +319,6 @@
             font-size: 12px;
             margin-top: 4px;
         }
-
-        /* SEARCH */
 
         .filter-row {
             display: flex;
@@ -408,8 +400,6 @@
             font-size: 12px;
         }
 
-        /* DATABASE TABLE */
-
         .table-wrapper {
             overflow-x: auto;
             border: 1px solid #e2eaf7;
@@ -490,8 +480,6 @@
             color: #7183a4 !important;
         }
 
-        /* FOOTER */
-
         .table-footer {
             display: flex;
             align-items: center;
@@ -512,8 +500,26 @@
             font-size: 11px;
             line-height: 1.6;
         }
+        .back-dashboard-wrapper {
+    margin-bottom: 35px;
+}
 
-        /* RESPONSIVE */
+.back-dashboard-btn {
+    display: inline-block;
+    background: #315ff5;
+    color: white;
+    padding: 18px 30px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.back-dashboard-btn:hover {
+    background: #214bd1;
+    transform: translateY(-2px);
+}
 
         @media (max-width: 1250px) {
             .sidebar {
@@ -642,64 +648,12 @@
 
 <div class="dashboard-container">
 
-    <!-- SIDEBAR -->
-
-    <div class="sidebar">
-
-        <div class="logo-section">
-            <div class="logo-icon">🎓</div>
-
-            <div class="logo-text">
-                <h2>SMS</h2>
-                <p>Management System</p>
-            </div>
-        </div>
-
-        <div class="menu">
-
-            <a href="/students">
-                <span>👨‍🎓</span>
-                Students
-            </a>
-
-            <a href="/subjects">
-                <span>📚</span>
-                Subjects
-            </a>
-
-            <a href="/marks">
-                <span>📝</span>
-                Marks
-            </a>
-
-            <a href="/attendance">
-                <span>📅</span>
-                Attendance
-            </a>
-
-            <a href="/performance">
-                <span>📊</span>
-                Performance
-            </a>
-
-            <a href="/reports">
-                <span>📄</span>
-                Reports
-            </a>
-
-            <a href="/database/">
-                <span>🗄️</span>
-                Database Management
-            </a>
-
-        </div>
-    </div>
-
-    <!-- RIGHT SIDE -->
-
     <div class="right-area">
-
-        <!-- DATABASE HEADER -->
+        <div class="back-dashboard-wrapper">
+    <a href="/dashboard" class="back-dashboard-btn">
+        Back to Dashboard
+    </a>
+</div>
 
         <section class="database-header">
 
@@ -884,7 +838,6 @@
                        value="{{ active_table }}">
 
                 <div class="search-box">
-
                     <span class="search-icon">⌕</span>
 
                     <input type="search"
@@ -893,7 +846,6 @@
                            value="{{ search_term }}"
                            placeholder="Search {{ active_table }} records..."
                            aria-label="Search database records">
-
                 </div>
 
                 {% if active_table != 'teachers' %}
@@ -969,7 +921,6 @@
 
                             {% else %}
 
-                                <th>#</th>
                                 <th>Teacher ID</th>
                                 <th>Username</th>
                                 <th>Role</th>
@@ -1045,8 +996,8 @@
 
                                 {% else %}
 
-                                    <td>{{ loop.index }}</td>
-                                    <td>{{ row['id'] }}</td>
+                                    <td>{{ row['teacher_id'] }}</td>
+
                                     <td>{{ row['username'] }}</td>
 
                                     <td>
@@ -1062,7 +1013,7 @@
                         {% else %}
 
                             <tr>
-                                <td colspan="{{ 7 if active_table == 'students' else (5 if active_table in ['subjects', 'marks'] else 4) }}"
+                                <td colspan="{{ 7 if active_table == 'students' else (3 if active_table == 'teachers' else (5 if active_table in ['subjects', 'marks'] else 4)) }}"
                                     class="empty-row">
                                     No matching records found.
                                 </td>

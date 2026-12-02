@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Full Profile - SMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5fb;
+            padding: 14px;
+            color: #172554;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 15px;
+            min-height: calc(100vh - 28px);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            min-width: 255px;
+            background: #1e3a8a;
+            border-radius: 20px;
+            padding: 20px 15px;
+            min-height: calc(100vh - 28px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 20px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ffffff33;
+        }
+
+        .logo-icon {
+            font-size: 38px;
+        }
+
+        .logo h2 {
+            color: white;
+            font-size: 28px;
+        }
+
+        .logo p {
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 16px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #3563ed;
+        }
+
+        .menu span {
+            font-size: 21px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: #102e78;
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: #1e40af;
+        }
+
+        /* PROFILE HEADER */
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 115px;
+            height: 115px;
+            min-width: 115px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1555c0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+        }
+
+        .profile-info h2 {
+            color: #102e78;
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .profile-info p {
+            color: #52627d;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .badge.pg {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            padding: 23px;
+            border-radius: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .stat-card h2 {
+            color: #2563eb;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            color: #52627d;
+            font-size: 14px;
+        }
+
+        /* INFORMATION SECTIONS */
+
+        .section {
+            background: white;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 23px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 8px rgba(20,50,100,0.05);
+        }
+
+        .section h2 {
+            color: #102e78;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .info-item label {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            color: #172554;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .empty {
+            padding: 22px;
+            text-align: center;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        /* ATTENDANCE */
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            margin: 20px 0 10px;
+        }
+
+        .progress {
+            height: 15px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .print-btn {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .print-btn:hover {
+            background: #1e40af;
+        }
+
+        @media(max-width:1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:850px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+            }
+        }
+
+        @media(max-width:550px) {
+            .main {
+                padding: 18px;
+            }
+
+            .stats,
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .page-heading h1 {
+                font-size: 28px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .sidebar,
+            .back-btn,
+            .print-btn {
+                display: none;
+            }
+
+            .dashboard {
+                display: block;
+            }
+
+            .main {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">🎓</div>
+            <div>
+                <h2>SMS</h2>
+                <p>Management System</p>
+            </div>
+        </div>
+
+        <nav class="menu">
+            <a href="/students"><span>👨‍🎓</span>Students</a>
+            <a href="/subjects"><span>📚</span>Subjects</a>
+            <a href="/marks"><span>📝</span>Marks</a>
+            <a href="/attendance"><span>📅</span>Attendance</a>
+            <a href="/performance"><span>📊</span>Performance</a>
+            <a href="/reports"><span>📄</span>Reports</a>
+            <a href="/database/"><span>🗄️</span>Database Management</a>
+            <a href="/student-profiles" class="active">
+                <span>👤</span>Student Profiles
+            </a>
+            <a href="/exams"><span>🎓</span>Exam Management</a>
+            <a href="/assignments"><span>📋</span>Assignment Management</a>
+            <a href="/timetable"><span>🗓️</span>Timetable Management</a>
+            <a href="/notifications"><span>🔔</span>Notifications</a>
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="page-heading">
+            <div>
+                <h1>Student Full Profile</h1>
+                <p>Complete student information and academic progress</p>
+            </div>
+
+            <a href="{{ url_for('student_profiles') }}" class="back-btn">
+                ← Back to Student Profiles
+            </a>
+        </div>
+
+        <!-- PROFILE HEADER -->
+
+        <div class="profile-header">
+
+            <div class="avatar">
+                {{ student['name'][:2]|upper }}
+            </div>
+
+            <div class="profile-info">
+
+                <h2>{{ student['name'] }}</h2>
+
+                <p>
+                    Registration Number:
+                    <strong>{{ student['student_code'] or '-' }}</strong>
+                </p>
+
+                <p>
+                    {{ student['course'] or '-' }}
+                    |
+                    Semester {{ student['semester'] or '-' }}
+                </p>
+
+                <span class="badge {% if student['course_type'] == 'PG' %}pg{% endif %}">
+                    {{ student['course_type'] or 'N/A' }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h2>{{ marks|length }}</h2>
+                <p>Subjects with Marks</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ academic_performance }}%</h2>
+                <p>Average Marks</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ attendance_percentage }}%</h2>
+                <p>Attendance</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ total_attendance }}</h2>
+                <p>Total Attendance Records</p>
+            </div>
+
+        </div>
+
+        <!-- PERSONAL INFORMATION -->
+
+        <section class="section">
+
+            <h2>👤 Student Information</h2>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <label>Student Name</label>
+                    <strong>{{ student['name'] }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Registration Number</label>
+                    <strong>{{ student['student_code'] or '-' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Email Address</label>
+                    <strong>{{ student['email'] or '-' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Course</label>
+                    <strong>{{ student['course'] or '-' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Course Type</label>
+                    <strong>
+                        {% if student['course_type'] == 'UG' %}
+                            Undergraduate (UG)
+                        {% elif student['course_type'] == 'PG' %}
+                            Postgraduate (PG)
+                        {% else %}
+                            Not Set
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Current Semester</label>
+                    <strong>{{ student['semester'] or '-' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Database Student ID</label>
+                    <strong>{{ student['id'] }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ACADEMIC PERFORMANCE -->
+
+        <section class="section">
+
+            <h2>📊 Academic Performance</h2>
+
+            {% if marks %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Subject Name</th>
+                            <th>Marks Obtained</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for mark in marks %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ mark['subject_name'] }}</td>
+                            <td>{{ mark['marks'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="empty">
+                No marks have been entered for this student yet.
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- ATTENDANCE SUMMARY -->
+
+        <section class="section">
+
+            <h2>📅 Attendance Summary</h2>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <h2>{{ total_attendance }}</h2>
+                    <p>Total Records</p>
+                </div>
+
+                <div class="stat-card">
+                    <h2>{{ present_count }}</h2>
+                    <p>Present</p>
+                </div>
+
+                <div class="stat-card">
+                    <h2>{{ absent_count }}</h2>
+                    <p>Absent / Other Status</p>
+                </div>
+
+                <div class="stat-card">
+                    <h2>{{ attendance_percentage }}%</h2>
+                    <p>Attendance Percentage</p>
+                </div>
+
+            </div>
+
+            <div class="progress-heading">
+                <span>Overall Attendance</span>
+                <span>{{ attendance_percentage }}%</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar"
+                     style="width: {{ [attendance_percentage, 100]|min }}%">
+                </div>
+            </div>
+
+            {% if attendance %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in attendance %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ record['date'] }}</td>
+                            <td>{{ record['status'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="empty">
+                No attendance records found for this student.
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <button class="print-btn" onclick="window.print()">
+            🖨️ Print Student Profile
+        </button>
+
+    </main>
+
+</div>
+
+</body>
+</html>

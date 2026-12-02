@@ -1,21 +1,29 @@
-
 import os
 import sqlite3
 from datetime import date
+
+
+
 from flask import (
     Flask, render_template, request,
     redirect, url_for, flash, session
 )
-from werkzeug.security import check_password_hash
+
+from werkzeug.security import check_password_hash, generate_password_hash
+from assignment_management import assignment_management_bp
+app = Flask(__name__)
+
+app.secret_key = "smart-student-management-local-key"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
 
-app = Flask(__name__)
 from database_management import database_management_bp
+from exam_management import exam_management_bp
 
 app.register_blueprint(database_management_bp)
-app.secret_key = "smart-student-management-local-key"
+app.register_blueprint(exam_management_bp)
+app.register_blueprint(assignment_management_bp)
 
 
 # =====================================================
@@ -97,6 +105,7 @@ def initialize_database():
                 CHECK(role IN ('teacher', 'student'))
         )
     """)
+    ensure_column(conn, "users", "student_id", "INTEGER")
 
     # Add missing columns without deleting existing data.
     ensure_column(conn, "students", "course_type", "TEXT DEFAULT 'UG'")
@@ -105,6 +114,35 @@ def initialize_database():
     ensure_column(conn, "subjects", "subject_code", "TEXT")
     ensure_column(conn, "subjects", "course_type", "TEXT DEFAULT 'UG'")
     ensure_column(conn, "marks", "course_type", "TEXT")
+        # Add student ID links to marks and attendance
+    ensure_column(conn, "marks", "student_id", "INTEGER")
+    ensure_column(conn, "attendance", "student_id", "INTEGER")
+
+    # Link old marks only when the student name is unique
+    conn.execute("""
+        UPDATE marks
+        SET student_id = (
+            SELECT MIN(s.id)
+            FROM students s
+            WHERE LOWER(TRIM(s.name)) =
+                  LOWER(TRIM(marks.student_name))
+            HAVING COUNT(*) = 1
+        )
+        WHERE student_id IS NULL
+    """)
+
+    # Link old attendance only when the student name is unique
+    conn.execute("""
+        UPDATE attendance
+        SET student_id = (
+            SELECT MIN(s.id)
+            FROM students s
+            WHERE LOWER(TRIM(s.name)) =
+                  LOWER(TRIM(attendance.student_name))
+            HAVING COUNT(*) = 1
+        )
+        WHERE student_id IS NULL
+    """)
 
     # Normalize course types without blindly changing PG to UG.
     conn.execute("""
@@ -272,6 +310,72 @@ def initialize_database():
 
             next_number += 1
 
+
+
+
+    # Create login accounts for existing students
+        # Link existing student login accounts to their student records.
+    # This fixes accounts created earlier without a student_id.
+    conn.execute("""
+        UPDATE users
+        SET student_id = (
+            SELECT MIN(s.id)
+            FROM students s
+            WHERE LOWER(TRIM(s.name)) = LOWER(TRIM(users.username))
+            HAVING COUNT(*) = 1
+        )
+        WHERE role = 'student'
+          AND student_id IS NULL
+          AND (
+              SELECT COUNT(*)
+              FROM students s
+              WHERE LOWER(TRIM(s.name)) = LOWER(TRIM(users.username))
+          ) = 1
+    """)
+
+    students = conn.execute("""
+        SELECT id, name, student_code
+        FROM students
+        ORDER BY id
+    """).fetchall()
+
+    for student in students:
+
+        existing_account = conn.execute("""
+            SELECT id
+            FROM users
+            WHERE student_id = ?
+        """, (student["id"],)).fetchone()
+
+        if existing_account:
+            continue
+
+        username = (student["name"] or "").strip()
+        password = (student["student_code"] or "").strip()
+
+        if not username or not password:
+            continue
+
+        existing_username = conn.execute("""
+            SELECT id
+            FROM users
+            WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
+        """, (username,)).fetchone()
+
+        if existing_username:
+            continue
+
+        conn.execute("""
+            INSERT INTO users
+            (username, password_hash, role, student_id)
+            VALUES (?, ?, 'student', ?)
+        """, (
+            username,
+            generate_password_hash(password),
+            student["id"]
+        ))
+
+    # Save all database changes
     conn.commit()
     conn.close()
 
@@ -282,7 +386,6 @@ initialize_database()
 # =====================================================
 # LOGIN AND DASHBOARD
 # =====================================================
-
 @app.route("/", methods=["GET", "POST"])
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -294,45 +397,61 @@ def login():
 
         try:
             user = conn.execute("""
-                SELECT id, username, password_hash, role
+                SELECT id, username, password_hash, role, student_id
                 FROM users
-                WHERE username = ?
+                WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
             """, (username,)).fetchone()
         finally:
             conn.close()
 
-        if (
-            user
-            and check_password_hash(user["password_hash"], password)
-            and user["role"] == "teacher"
-        ):
+        if user and check_password_hash(user["password_hash"], password):
+
+            if user["role"] == "student" and not user["student_id"]:
+                flash(
+                    "Your student account is not linked. Contact your teacher.",
+                    "error"
+                )
+                return redirect(url_for("login"))
+
             session.clear()
             session["user_id"] = user["id"]
             session["username"] = user["username"]
-            session["role"] = "teacher"
+            session["role"] = user["role"]
 
-            return redirect(url_for("dashboard"))
+            if user["role"] == "teacher":
+                return redirect(url_for("dashboard"))
 
-        flash(
-            "Invalid credentials. Only teachers can log in.",
-            "error"
-        )
+            session["student_id"] = user["student_id"]
+            return redirect(url_for("student_report"))
+
+        flash("Invalid username or password.", "error")
         return redirect(url_for("login"))
 
     return render_template("login.html")
+
 @app.before_request
-def teacher_only_access():
+def role_based_access():
+
     if request.endpoint in ("login", "static"):
         return None
 
-    if (
-        session.get("role") != "teacher"
-        or not session.get("user_id")
-    ):
+    if not session.get("user_id") or not session.get("role"):
         session.clear()
-        flash("Please log in using a teacher account.", "error")
+        flash("Please log in.", "error")
         return redirect(url_for("login"))
 
+    if session["role"] == "teacher":
+        return None
+
+    if session["role"] == "student":
+
+        if request.endpoint in ("student_report", "logout"):
+            return None
+
+        return "Access denied. Students cannot access this page.", 403
+
+    session.clear()
+    return redirect(url_for("login"))
 
 @app.route("/logout")
 def logout():
@@ -459,11 +578,9 @@ def students():
 
         try:
             # Generate a permanent register number
-            student_code = generate_student_code(
-                conn, course_type
-            )
+            student_code = generate_student_code(conn, course_type)
 
-            conn.execute("""
+            cursor = conn.execute("""
                 INSERT INTO students
                     (name, email, course, semester,
                      course_type, student_code)
@@ -475,6 +592,31 @@ def students():
                 semester,
                 course_type,
                 student_code
+            ))
+
+            student_id = cursor.lastrowid
+
+            # Check whether this username already exists
+            existing_user = conn.execute("""
+                SELECT id
+                FROM users
+                WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
+            """, (name,)).fetchone()
+
+            if existing_user:
+                raise ValueError(
+                    "A login username already exists with this student name."
+                )
+
+            # Create student login account
+            conn.execute("""
+                INSERT INTO users
+                    (username, password_hash, role, student_id)
+                VALUES (?, ?, 'student', ?)
+            """, (
+                name,
+                generate_password_hash(student_code),
+                student_id
             ))
 
             conn.commit()
@@ -570,6 +712,12 @@ def delete_student(id):
             WHERE LOWER(TRIM(COALESCE(student_name, ''))) =
                   LOWER(TRIM(?))
         """, (student_name,))
+        # Delete the student's login account
+        conn.execute("""
+            DELETE FROM users
+            WHERE student_id = ?
+              AND role = 'student'
+        """, (id,))
 
         # Delete the student record
         conn.execute(
@@ -659,6 +807,150 @@ def edit_student(id):
         student=student
     )
 
+
+# =========================================================
+# STUDENT PROFILES
+# =========================================================
+
+@app.route("/student-profiles", methods=["GET"])
+def student_profiles():
+
+    conn = get_db()
+
+    search = request.args.get("q", "").strip()
+    course_type = request.args.get("course_type", "ALL").upper()
+    semester = request.args.get("semester", "ALL")
+
+    selected_id = request.args.get("selected_id", type=int)
+
+    if course_type not in ("ALL", "UG", "PG"):
+        course_type = "ALL"
+
+    query = """
+        SELECT
+            s.id,
+            s.student_code,
+            s.name,
+            s.email,
+            s.course,
+            s.semester,
+            s.course_type,
+
+            (
+                SELECT COUNT(*)
+                FROM attendance a
+                WHERE LOWER(TRIM(COALESCE(a.student_name, ''))) =
+                      LOWER(TRIM(s.name))
+            ) AS total_attendance,
+
+            (
+                SELECT COUNT(*)
+                FROM attendance a
+                WHERE LOWER(TRIM(COALESCE(a.student_name, ''))) =
+                      LOWER(TRIM(s.name))
+                  AND LOWER(TRIM(COALESCE(a.status, ''))) = 'present'
+            ) AS present_attendance,
+
+            (
+                SELECT AVG(m.marks)
+                FROM marks m
+                WHERE LOWER(TRIM(COALESCE(m.student_name, ''))) =
+                      LOWER(TRIM(s.name))
+            ) AS average_marks
+
+        FROM students s
+        WHERE (
+            s.name LIKE ?
+            OR COALESCE(s.student_code, '') LIKE ?
+            OR COALESCE(s.email, '') LIKE ?
+        )
+    """
+
+    parameters = [
+        f"%{search}%",
+        f"%{search}%",
+        f"%{search}%"
+    ]
+
+    if course_type != "ALL":
+        query += " AND UPPER(TRIM(COALESCE(s.course_type, ''))) = ?"
+        parameters.append(course_type)
+
+    if semester != "ALL":
+        query += " AND TRIM(COALESCE(s.semester, '')) = ?"
+        parameters.append(semester)
+
+    query += " ORDER BY s.name COLLATE NOCASE"
+
+    students_data = conn.execute(
+        query,
+        parameters
+    ).fetchall()
+
+    total_students = conn.execute(
+        "SELECT COUNT(*) FROM students"
+    ).fetchone()[0]
+
+    ug_students = conn.execute("""
+        SELECT COUNT(*)
+        FROM students
+        WHERE UPPER(TRIM(COALESCE(course_type, ''))) = 'UG'
+    """).fetchone()[0]
+
+    pg_students = conn.execute("""
+        SELECT COUNT(*)
+        FROM students
+        WHERE UPPER(TRIM(COALESCE(course_type, ''))) = 'PG'
+    """).fetchone()[0]
+
+    # Select the requested student, or the first student in the list.
+    selected_student = None
+
+    if selected_id is not None:
+        selected_student = next(
+            (
+                student for student in students_data
+                if student["id"] == selected_id
+            ),
+            None
+        )
+
+    if selected_student is None and students_data:
+        selected_student = students_data[0]
+
+    # Calculate selected student's percentages.
+    attendance_percentage = 0
+    academic_performance = 0
+
+    if selected_student:
+
+        total = selected_student["total_attendance"] or 0
+        present = selected_student["present_attendance"] or 0
+
+        if total:
+            attendance_percentage = round(
+                (present / total) * 100, 1
+            )
+
+        academic_performance = round(
+            selected_student["average_marks"] or 0, 1
+        )
+
+    conn.close()
+
+    return render_template(
+        "student_profiles.html",
+        students=students_data,
+        selected_student=selected_student,
+        total_students=total_students,
+        ug_students=ug_students,
+        pg_students=pg_students,
+        attendance_percentage=attendance_percentage,
+        academic_performance=academic_performance,
+        search=search,
+        course_type=course_type,
+        semester=semester
+    )
 
 # ==========================================
 # SUBJECT MANAGEMENT
@@ -1101,10 +1393,11 @@ def marks():
 
         try:
             conn.execute("""
-                INSERT INTO marks
-                    (student_name, subject_name, marks, course_type)
-                VALUES (?, ?, ?, ?)
-            """, (
+                            INSERT INTO marks
+                (student_id, student_name, subject_name, marks, course_type)
+            VALUES (?, ?, ?, ?, ?)
+                        """, (
+                student["id"],
                 student["name"],
                 subject["subject_name"],
                 marks_value,
@@ -1284,6 +1577,7 @@ def delete_mark(id):
 # =====================================================
 
 
+
 @app.route("/attendance", methods=["GET", "POST"])
 def attendance():
     conn = get_db()
@@ -1314,7 +1608,6 @@ def attendance():
             flash("Select Present or Absent.", "error")
             return redirect(url_for("attendance"))
 
-        # Confirm the student exists.
         student = conn.execute("""
             SELECT id, name
             FROM students
@@ -1328,13 +1621,23 @@ def attendance():
             flash("Selected student was not found.", "error")
             return redirect(url_for("attendance"))
 
-        # Prevent duplicate attendance for the same student and date.
+        # Check for duplicate attendance
         existing = conn.execute("""
             SELECT id
             FROM attendance
-            WHERE LOWER(TRIM(student_name)) = LOWER(TRIM(?))
-              AND date = ?
-        """, (student["name"], date_value)).fetchone()
+            WHERE (
+                student_id = ?
+                OR (
+                    student_id IS NULL
+                    AND LOWER(TRIM(student_name)) = LOWER(TRIM(?))
+                )
+            )
+            AND date = ?
+        """, (
+            student["id"],
+            student["name"],
+            date_value
+        )).fetchone()
 
         if existing:
             conn.close()
@@ -1344,10 +1647,17 @@ def attendance():
             )
             return redirect(url_for("attendance"))
 
+        # INSERT MUST BE OUTSIDE THE DUPLICATE CHECK
         conn.execute("""
-            INSERT INTO attendance (student_name, date, status)
-            VALUES (?, ?, ?)
-        """, (student["name"], date_value, status))
+            INSERT INTO attendance
+                (student_id, student_name, date, status)
+            VALUES (?, ?, ?, ?)
+        """, (
+            student["id"],
+            student["name"],
+            date_value,
+            status
+        ))
 
         conn.commit()
         conn.close()
@@ -1361,7 +1671,6 @@ def attendance():
         ORDER BY name
     """).fetchall()
 
-    # Display the student's register number instead of attendance ID.
     attendance_data = conn.execute("""
         SELECT
             a.id,
@@ -1369,6 +1678,11 @@ def attendance():
             a.date,
             a.status,
             COALESCE(
+                (
+                    SELECT s.student_code
+                    FROM students s
+                    WHERE s.id = a.student_id
+                ),
                 (
                     SELECT s.student_code
                     FROM students s
@@ -1391,6 +1705,7 @@ def attendance():
         attendance_data=attendance_data,
         today=today
     )
+
 
 
 @app.route("/delete_attendance/<int:id>", methods=["GET", "POST"])
@@ -1498,103 +1813,162 @@ def edit_attendance(id):
 # PERFORMANCE
 # =====================================================
 
+
+# =====================================================
+# PERFORMANCE ANALYSIS
+# =====================================================
+
 @app.route("/performance", methods=["GET", "POST"])
 def performance():
+
     conn = get_db()
 
-    students_data = conn.execute("""
-        SELECT * FROM students ORDER BY name
-    """).fetchall()
+    try:
+        # Fetch students using actual database column names
+        students_data = conn.execute("""
+            SELECT
+                id,
+                name,
+                course,
+                semester,
+                UPPER(TRIM(COALESCE(course_type, ''))) AS course_type,
+                student_code
+            FROM students
+            ORDER BY name COLLATE NOCASE
+        """).fetchall()
 
-    performance_data = None
+        performance_data = None
 
-    if request.method == "POST":
-        student_id = request.form.get("student_id", "").strip()
+        if request.method == "POST":
 
-        student = conn.execute("""
-            SELECT id, name, course_type
-            FROM students WHERE id=?
-        """, (student_id,)).fetchone()
+            student_id = request.form.get(
+                "student_id", ""
+            ).strip()
 
-        if student:
-            student_name = student["name"]
+            student = conn.execute("""
+                SELECT
+                    id,
+                    name,
+                    course,
+                    semester,
+                    course_type,
+                    student_code
+                FROM students
+                WHERE id = ?
+            """, (student_id,)).fetchone()
 
-            marks_rows = conn.execute("""
-                SELECT subject_name, marks
-                FROM marks
-                WHERE LOWER(TRIM(student_name)) =
-                      LOWER(TRIM(?))
-                ORDER BY subject_name
-            """, (student_name,)).fetchall()
+            if student:
 
-            subject_list = [
-                {
-                    "name": row["subject_name"],
-                    "marks": row["marks"] if row["marks"] is not None else 0
+                student_name = student["name"]
+
+                # Fetch marks using student ID.
+                # Also support old records linked by student name.
+                marks_rows = conn.execute("""
+                    SELECT subject_name, marks
+                    FROM marks
+                    WHERE student_id = ?
+                       OR (
+                            student_id IS NULL
+                            AND LOWER(TRIM(student_name)) =
+                                LOWER(TRIM(?))
+                       )
+                    ORDER BY subject_name
+                """, (
+                    student["id"],
+                    student_name
+                )).fetchall()
+
+                subject_list = [
+                    {
+                        "name": row["subject_name"],
+                        "marks": row["marks"] or 0
+                    }
+                    for row in marks_rows
+                ]
+
+                values = [
+                    item["marks"]
+                    for item in subject_list
+                ]
+
+                avg_marks = (
+                    round(sum(values) / len(values), 1)
+                    if values else 0
+                )
+
+                if avg_marks >= 90:
+                    grade = "A+"
+                elif avg_marks >= 80:
+                    grade = "A"
+                elif avg_marks >= 70:
+                    grade = "B"
+                elif avg_marks >= 60:
+                    grade = "C"
+                elif avg_marks >= 50:
+                    grade = "D"
+                else:
+                    grade = "F"
+
+                result = (
+                    "PASS" if values and avg_marks >= 40
+                    else "FAIL" if values
+                    else "NO MARKS"
+                )
+
+                # Attendance
+                attendance_rows = conn.execute("""
+                    SELECT status
+                    FROM attendance
+                    WHERE student_id = ?
+                       OR (
+                            student_id IS NULL
+                            AND LOWER(TRIM(student_name)) =
+                                LOWER(TRIM(?))
+                       )
+                """, (
+                    student["id"],
+                    student_name
+                )).fetchall()
+
+                total_classes = len(attendance_rows)
+
+                attended = sum(
+                    1 for row in attendance_rows
+                    if (row["status"] or "").strip().lower()
+                    == "present"
+                )
+
+                missed = total_classes - attended
+
+                attendance_percentage = (
+                    round(attended * 100 / total_classes, 1)
+                    if total_classes else 0
+                )
+
+                performance_data = {
+                    "student_name": student_name,
+                    "student_code": student["student_code"],
+                    "course_type": student["course_type"],
+                    "course": student["course"],
+                    "semester": student["semester"],
+                    "subjects": subject_list,
+                    "avg_marks": avg_marks,
+                    "grade": grade,
+                    "result": result,
+                    "attendance_percentage": attendance_percentage,
+                    "total_classes": total_classes,
+                    "attended": attended,
+                    "missed": missed
                 }
-                for row in marks_rows
-            ]
 
-            values = [item["marks"] for item in subject_list]
-            avg_marks = round(sum(values) / len(values), 1) if values else 0
+        return render_template(
+            "performance.html",
+            students=students_data,
+            performance=performance_data
+        )
 
-            if avg_marks >= 90:
-                grade = "A+"
-            elif avg_marks >= 80:
-                grade = "A"
-            elif avg_marks >= 70:
-                grade = "B"
-            elif avg_marks >= 60:
-                grade = "C"
-            elif avg_marks >= 50:
-                grade = "D"
-            else:
-                grade = "F"
-
-            result = (
-                "PASS" if values and avg_marks >= 40
-                else "FAIL" if values
-                else "NO MARKS"
-            )
-
-            attendance_rows = conn.execute("""
-                SELECT status FROM attendance
-                WHERE LOWER(TRIM(student_name)) =
-                      LOWER(TRIM(?))
-            """, (student_name,)).fetchall()
-
-            total_classes = len(attendance_rows)
-            attended = sum(
-                1 for row in attendance_rows
-                if (row["status"] or "").strip().lower() == "present"
-            )
-
-            missed = total_classes - attended
-            attendance_percentage = (
-                round(attended * 100 / total_classes, 1)
-                if total_classes else 0
-            )
-
-            performance_data = {
-                "student_name": student_name,
-                "subjects": subject_list,
-                "avg_marks": avg_marks,
-                "grade": grade,
-                "result": result,
-                "attendance_percentage": attendance_percentage,
-                "total_classes": total_classes,
-                "attended": attended,
-                "missed": missed
-            }
-
-    conn.close()
-
-    return render_template(
-        "performance.html",
-        students=students_data,
-        performance=performance_data
-    )
-
+    finally:
+        conn.close()
 
 # =====================================================
 # REPORTS
@@ -1632,6 +2006,278 @@ def reports():
     except Exception as e:
         app.logger.exception("Error loading Reports page")
         return f"Unable to load reports: {str(e)}", 500
+
+    finally:
+        conn.close()
+
+@app.route("/student-report")
+def student_report():
+
+    if session.get("role") != "student":
+        return redirect(url_for("login"))
+
+    student_id = session.get("student_id")
+
+    conn = get_db()
+
+    try:
+        student = conn.execute("""
+            SELECT id, name, email, course, semester,
+                   course_type, student_code
+            FROM students
+            WHERE id = ?
+        """, (student_id,)).fetchone()
+
+        if not student:
+            session.clear()
+            flash("Student account not found. Contact your teacher.", "error")
+            return redirect(url_for("login"))
+
+        marks_data = conn.execute("""
+            SELECT subject_name, marks
+            FROM marks
+            WHERE student_id = ?
+            ORDER BY subject_name
+        """, (student_id,)).fetchall()
+
+        attendance_data = conn.execute("""
+            SELECT date, status
+            FROM attendance
+            WHERE student_id = ?
+            ORDER BY date DESC
+        """, (student_id,)).fetchall()
+
+        marks_values = [
+            row["marks"] for row in marks_data
+            if row["marks"] is not None
+        ]
+
+        average_marks = (
+            round(sum(marks_values) / len(marks_values), 1)
+            if marks_values else 0
+        )
+
+        total_classes = len(attendance_data)
+
+        attended = sum(
+            1 for row in attendance_data
+            if (row["status"] or "").strip().lower() == "present"
+        )
+
+        attendance_percentage = (
+            round(attended * 100 / total_classes, 1)
+            if total_classes else 0
+        )
+
+        return render_template(
+            "student_report.html",
+            student=student,
+            marks_data=marks_data,
+            attendance_data=attendance_data,
+            average_marks=average_marks,
+            total_classes=total_classes,
+            attended=attended,
+            attendance_percentage=attendance_percentage
+        )
+
+    finally:
+        conn.close()
+
+
+@app.route("/reset_student_password/<int:id>", methods=["GET", "POST"])
+def reset_student_password(id):
+
+    if session.get("role") != "teacher":
+        return "Access denied.", 403
+
+    conn = get_db()
+
+    try:
+        student = conn.execute("""
+            SELECT id, name, student_code
+            FROM students
+            WHERE id = ?
+        """, (id,)).fetchone()
+
+        if not student:
+            flash("Student not found.", "error")
+            return redirect(url_for("students"))
+
+        if request.method == "POST":
+
+            new_password = request.form.get("new_password", "").strip()
+
+            if len(new_password) < 6:
+                flash("Password must contain at least 6 characters.", "error")
+                return redirect(url_for("reset_student_password", id=id))
+
+            # First, find the account linked to this student.
+            user = conn.execute("""
+                SELECT id
+                FROM users
+                WHERE student_id = ?
+                  AND role = 'student'
+            """, (id,)).fetchone()
+
+            # If not found, look for an existing username.
+            if not user:
+                user = conn.execute("""
+                    SELECT id, role, student_id
+                    FROM users
+                    WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
+                """, (student["name"],)).fetchone()
+
+                if user:
+                    # Never take over another student's or teacher's account.
+                    if user["role"] != "student" or user["student_id"] not in (None, id):
+                        flash(
+                            "This student name is already used by another account. "
+                            "Please resolve the username conflict.",
+                            "error"
+                        )
+                        return redirect(url_for("reset_student_password", id=id))
+
+                    # Link the existing unlinked student account.
+                    conn.execute("""
+                        UPDATE users
+                        SET student_id = ?
+                        WHERE id = ?
+                    """, (id, user["id"]))
+
+                else:
+                    # Create a missing student login account.
+                    conn.execute("""
+                        INSERT INTO users
+                            (username, password_hash, role, student_id)
+                        VALUES (?, ?, 'student', ?)
+                    """, (
+                        student["name"].strip(),
+                        generate_password_hash(new_password),
+                        id
+                    ))
+
+                    conn.commit()
+                    flash(
+                        f"Login account created and password reset successfully for {student['name']}.",
+                        "success"
+                    )
+                    return redirect(url_for("students"))
+
+            # Update the existing or newly linked account.
+            conn.execute("""
+                UPDATE users
+                SET password_hash = ?
+                WHERE student_id = ?
+                  AND role = 'student'
+            """, (
+                generate_password_hash(new_password),
+                id
+            ))
+
+            conn.commit()
+
+            flash(
+                f"Password for {student['name']} has been reset successfully!",
+                "success"
+            )
+
+            return redirect(url_for("students"))
+
+        return render_template(
+            "reset_student_password.html",
+            student=student
+        )
+
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        app.logger.exception("Student account creation conflict")
+        flash("Could not create the student account due to a username conflict.", "error")
+        return redirect(url_for("reset_student_password", id=id))
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Student password reset failed")
+        flash("Unable to reset the password. Please try again.", "error")
+        return redirect(url_for("students"))
+
+    finally:
+        conn.close()
+@app.route("/student-profile/<int:student_id>")
+def view_student_profile(student_id):
+
+    import sqlite3
+
+    conn = sqlite3.connect("database.db")
+    conn.row_factory = sqlite3.Row
+
+    try:
+        # Get selected student
+        student = conn.execute("""
+            SELECT *
+            FROM students
+            WHERE id = ?
+        """, (student_id,)).fetchone()
+
+        if student is None:
+            return "Student not found", 404
+
+        student_name = student["name"]
+
+        # Get marks for this student
+        marks = conn.execute("""
+            SELECT subject_name, marks
+            FROM marks
+            WHERE LOWER(TRIM(student_name)) = LOWER(TRIM(?))
+            ORDER BY subject_name
+        """, (student_name,)).fetchall()
+
+        # Get attendance records
+        attendance = conn.execute("""
+            SELECT date, status
+            FROM attendance
+            WHERE LOWER(TRIM(student_name)) = LOWER(TRIM(?))
+            ORDER BY date DESC
+        """, (student_name,)).fetchall()
+
+        # Calculate academic performance
+        mark_values = [
+            float(row["marks"])
+            for row in marks
+            if row["marks"] is not None
+        ]
+
+        academic_performance = (
+            round(sum(mark_values) / len(mark_values), 2)
+            if mark_values else 0
+        )
+
+        # Calculate attendance percentage
+        total_attendance = len(attendance)
+
+        present_count = sum(
+            1 for row in attendance
+            if str(row["status"]).strip().lower() in
+            ("present", "p")
+        )
+
+        absent_count = total_attendance - present_count
+
+        attendance_percentage = (
+            round((present_count / total_attendance) * 100, 2)
+            if total_attendance else 0
+        )
+
+        return render_template(
+            "student_profile_view.html",
+            student=student,
+            marks=marks,
+            attendance=attendance,
+            total_attendance=total_attendance,
+            present_count=present_count,
+            absent_count=absent_count,
+            attendance_percentage=attendance_percentage,
+            academic_performance=academic_performance
+        )
 
     finally:
         conn.close()

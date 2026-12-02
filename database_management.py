@@ -1,8 +1,9 @@
+
 """
-Database Management add-on for SSMS.
+Database Management add-on for Smart Student Management System.
 
 Displays Students, Subjects, Marks, Attendance
-and registered Teachers from the existing database.
+and the five selected Teacher accounts.
 """
 
 import os
@@ -124,14 +125,41 @@ def database_management():
 
         "teachers": """
             SELECT
-                id,
-                username,
+                ROW_NUMBER() OVER (ORDER BY id) AS teacher_id,
+
+                CASE
+                    WHEN LOWER(SUBSTR(username, 1, 8)) = 'teacher_'
+                    THEN SUBSTR(username, 9)
+                    ELSE username
+                END AS username,
+
                 role
+
             FROM users
-            WHERE CAST(id AS TEXT) LIKE ?
-               OR COALESCE(username, '') LIKE ?
-               OR COALESCE(role, '') LIKE ?
-            ORDER BY id DESC
+
+            WHERE LOWER(TRIM(role)) = 'teacher'
+
+              AND LOWER(
+                    CASE
+                        WHEN LOWER(SUBSTR(username, 1, 8)) = 'teacher_'
+                        THEN SUBSTR(username, 9)
+                        ELSE username
+                    END
+                  ) IN (
+                    'nitika',
+                    'lalita',
+                    'neetu',
+                    'ayush',
+                    'riya'
+                  )
+
+              AND (
+                    CAST(id AS TEXT) LIKE ?
+                    OR COALESCE(username, '') LIKE ?
+                    OR COALESCE(role, '') LIKE ?
+                  )
+
+            ORDER BY id
         """
     }
 
@@ -147,23 +175,44 @@ def database_management():
 
     try:
 
-        # Count records from all five tables.
+        # Count records from all tables.
 
         counts = {}
 
-        table_mapping = {
-            "students": "students",
-            "subjects": "subjects",
-            "marks": "marks",
-            "attendance": "attendance",
-            "teachers": "users"
-        }
+        counts["students"] = connection.execute(
+            "SELECT COUNT(*) FROM students"
+        ).fetchone()[0]
 
-        for display_name, table_name in table_mapping.items():
+        counts["subjects"] = connection.execute(
+            "SELECT COUNT(*) FROM subjects"
+        ).fetchone()[0]
 
-            counts[display_name] = connection.execute(
-                f"SELECT COUNT(*) FROM {table_name}"
-            ).fetchone()[0]
+        counts["marks"] = connection.execute(
+            "SELECT COUNT(*) FROM marks"
+        ).fetchone()[0]
+
+        counts["attendance"] = connection.execute(
+            "SELECT COUNT(*) FROM attendance"
+        ).fetchone()[0]
+
+        counts["teachers"] = connection.execute("""
+            SELECT COUNT(*)
+            FROM users
+            WHERE LOWER(TRIM(role)) = 'teacher'
+              AND LOWER(
+                    CASE
+                        WHEN LOWER(SUBSTR(username, 1, 8)) = 'teacher_'
+                        THEN SUBSTR(username, 9)
+                        ELSE username
+                    END
+                  ) IN (
+                    'nitika',
+                    'lalita',
+                    'neetu',
+                    'ayush',
+                    'riya'
+                  )
+        """).fetchone()[0]
 
         # Fetch records from the selected table.
 

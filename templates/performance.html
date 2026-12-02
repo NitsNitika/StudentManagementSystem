@@ -1,38 +1,235 @@
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>Performance Analysis</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+            margin-top: 25px;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8dfeb;
+            border-radius: 10px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .search-form {
+            display: block;
+        }
+
+        .filter-info {
+            margin-top: 18px;
+            padding: 14px;
+            background: #edf4ff;
+            color: #2455b5;
+            border-radius: 9px;
+        }
+
+        .student-header {
+            margin-bottom: 20px;
+        }
+
+        .register-info {
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .view-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            background: #2860e8;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            height: 47px;
+        }
+
+        .view-btn:hover {
+            background: #1748c5;
+        }
+
+        .view-btn:disabled {
+            background: #9caac5;
+            cursor: not-allowed;
+        }
+
+        .student-details {
+            background: #f5f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <div class="container">
 
     <!-- BACK BUTTON -->
-    <a href="/dashboard" class="back-btn">Back to Dashboard</a>
+    <a href="/dashboard" class="back-btn">
+        Back to Dashboard
+    </a>
 
-    <h1 class="page-title">📊 Performance Analysis</h1>
+    <h1 class="page-title">
+        📊 Performance Analysis
+    </h1>
 
-    <form method="POST" class="search-form">
+    <p style="color:#64748b;">
+        Analyze student performance based on UG and PG classes.
+    </p>
 
-        <select name="student_id" required>
+    <!-- FILTER FORM -->
+
+    <form method="POST" class="search-form" id="performanceForm">
+
+<div class="filter-section">
+
+    <!-- COURSE TYPE -->
+
+    <div class="filter-group">
+
+        <label>Course Type *</label>
+
+        <select id="courseType" required>
+
+            <option value="">Select Course Type</option>
+
+            <option value="UG">UG - Undergraduate</option>
+
+            <option value="PG">PG - Postgraduate</option>
+
+        </select>
+
+    </div>
+
+
+    <!-- CLASS / SEMESTER -->
+
+    <div class="filter-group">
+
+        <label>Class / Semester *</label>
+
+        <select id="classSelect" required disabled>
+
+            <option value="">Select Class</option>
+
+        </select>
+
+    </div>
+
+
+    <!-- STUDENT NAME / REGISTER NUMBER -->
+
+    <div class="filter-group">
+
+        <label>Student Name / Register Number *</label>
+
+        <select
+            name="student_id"
+            id="studentSelect"
+            required
+            disabled>
+
             <option value="">Select Student</option>
 
             {% for student in students %}
-            <option value="{{ student[0] }}">
-                {{ student[1] }}
+
+            <option
+                value="{{ student['id'] }}"
+                data-course="{{ student['course_type'] }}"
+                data-program="{{ student['course'] or '' }}"
+                data-semester="{{ student['semester'] or '' }}"
+                data-name="{{ student['name'] }}"
+                data-register="{{ student['student_code'] or '' }}">
+
+                {{ student['name'] }} - {{ student['student_code'] }}
+
             </option>
+
             {% endfor %}
 
         </select>
 
-        <button type="submit">
+    </div>
+
+
+    <!-- VIEW BUTTON -->
+
+    <div>
+
+        <button
+            type="submit"
+            class="view-btn"
+            id="viewBtn"
+            disabled>
+
             View Performance
+
         </button>
+
+    </div>
+
+</div>
+
+<div class="filter-info" id="filterInfo">
+    Select UG or PG to view available classes and students.
+</div>
+
 
     </form>
 
+
     {% if performance %}
+
+    <!-- SELECTED STUDENT DETAILS -->
+
+    <div class="student-details">
+
+        <h2>{{ performance.student_name }}</h2>
+
+        <p class="register-info">
+            Student Performance Report
+        </p>
+
+    </div>
+
 
     <!-- SUMMARY CARDS -->
 
@@ -60,6 +257,7 @@
 
     </div>
 
+
     <!-- SUBJECT PERFORMANCE -->
 
     <div class="performance-grid">
@@ -67,8 +265,11 @@
         <div class="card">
 
             <div class="student-header">
+
                 <h2>{{ performance.student_name }}</h2>
+
                 <p>Student Performance Report</p>
+
             </div>
 
             {% for subject in performance.subjects %}
@@ -76,15 +277,19 @@
             <div class="subject-row">
 
                 <div class="subject-header-row">
+
                     <span>{{ subject.name }}</span>
+
                     <span>{{ subject.marks }}%</span>
+
                 </div>
 
                 <div class="progress">
-                    <div
-                        class="progress-fill"
-                        style="width: {{ subject.marks }}%">
+
+                    <div class="progress-fill"
+                         style="width: {{ subject.marks }}%">
                     </div>
+
                 </div>
 
             </div>
@@ -92,6 +297,7 @@
             {% endfor %}
 
         </div>
+
 
         <div class="card center-card">
 
@@ -110,6 +316,7 @@
         </div>
 
     </div>
+
 
     <!-- ATTENDANCE -->
 
@@ -140,6 +347,7 @@
 
         </div>
 
+
         <div class="card center-card">
 
             <h2>Attendance Summary</h2>
@@ -149,9 +357,15 @@
             </div>
 
             {% if performance.attendance_percentage >= 75 %}
+
                 <h3 class="pass">Status : Eligible</h3>
+
             {% else %}
-                <h3 style="color:red;">Status : Not Eligible</h3>
+
+                <h3 style="color:red;">
+                    Status : Not Eligible
+                </h3>
+
             {% endif %}
 
         </div>
@@ -161,6 +375,188 @@
     {% endif %}
 
 </div>
+
+
+<script>
+
+const courseType = document.getElementById("courseType");
+
+const classSelect = document.getElementById("classSelect");
+
+const studentSelect = document.getElementById("studentSelect");
+
+const viewBtn = document.getElementById("viewBtn");
+
+const filterInfo = document.getElementById("filterInfo");
+
+
+// Store all students from database
+const allStudents = Array.from(
+    studentSelect.options
+).slice(1);
+
+
+// COURSE TYPE CHANGE
+
+courseType.addEventListener("change", function () {
+
+    const selectedCourse = this.value;
+
+    classSelect.innerHTML =
+        '<option value="">Select Class / Semester</option>';
+
+    studentSelect.innerHTML =
+        '<option value="">Select Student</option>';
+
+    classSelect.disabled = true;
+    studentSelect.disabled = true;
+    viewBtn.disabled = true;
+
+    if (!selectedCourse) {
+
+        filterInfo.innerText =
+            "Select UG or PG to view available classes and students.";
+
+        return;
+    }
+
+    // Filter students by UG or PG
+    const filteredStudents = allStudents.filter(student => {
+
+        return student.dataset.course.trim().toUpperCase()
+            === selectedCourse;
+
+    });
+
+
+    // Create unique class and semester combinations
+    const classMap = new Map();
+
+    filteredStudents.forEach(student => {
+
+        const program = student.dataset.program.trim();
+
+        const semester = student.dataset.semester.trim();
+
+        const classKey = JSON.stringify([program, semester]);
+
+        const classLabel = [
+            program,
+            semester
+        ].filter(Boolean).join(" - ");
+
+        if (classLabel && !classMap.has(classKey)) {
+
+            classMap.set(classKey, classLabel);
+
+        }
+
+    });
+
+
+    // Add classes to dropdown
+    classMap.forEach((label, key) => {
+
+        const option = document.createElement("option");
+
+        option.value = key;
+
+        option.textContent = label;
+
+        classSelect.appendChild(option);
+
+    });
+
+
+    classSelect.disabled = classMap.size === 0;
+
+    if (classMap.size === 0) {
+
+        filterInfo.innerText =
+            "No classes available for " + selectedCourse + ".";
+
+    } else {
+
+        filterInfo.innerText =
+            selectedCourse + " selected. " +
+            classMap.size + " class(es) available.";
+
+    }
+
+});
+
+
+// CLASS / SEMESTER CHANGE
+
+classSelect.addEventListener("change", function () {
+
+    const selectedClass = this.value;
+
+    const selectedCourse = courseType.value;
+
+    studentSelect.innerHTML =
+        '<option value="">Select Student</option>';
+
+    studentSelect.disabled = true;
+
+    viewBtn.disabled = true;
+
+    if (!selectedClass) return;
+
+    // Get students belonging to selected course and class
+    const filteredStudents = allStudents.filter(student => {
+
+        const program = student.dataset.program.trim();
+
+        const semester = student.dataset.semester.trim();
+
+        const classKey = JSON.stringify([program, semester]);
+
+        return (
+            student.dataset.course.trim().toUpperCase()
+                === selectedCourse &&
+            classKey === selectedClass
+        );
+
+    });
+
+
+    // Populate student dropdown
+    filteredStudents.forEach(student => {
+
+        const option = document.createElement("option");
+
+        option.value = student.value;
+
+        option.textContent =
+            student.dataset.name +
+            " (" + student.dataset.register + ")";
+
+        studentSelect.appendChild(option);
+
+    });
+
+
+    studentSelect.disabled = filteredStudents.length === 0;
+
+    filterInfo.innerText =
+        filteredStudents.length +
+        " student(s) found in selected class.";
+
+});
+
+
+// STUDENT CHANGE
+
+studentSelect.addEventListener("change", function () {
+
+    viewBtn.disabled = !this.value;
+
+});
+
+
+
+</script>
 
 </body>
 </html>

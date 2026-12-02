@@ -1,0 +1,1170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F1F5FB;
+            padding: 14px;
+            color: #172554;
+        }
+
+        .main {
+            width: 100%;
+            min-height: calc(100vh - 28px);
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        /* HEADER */
+
+        .back-dashboard-btn {
+            display: inline-block;
+            background: #315FF5;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 35px;
+        }
+
+        .back-dashboard-btn:hover {
+            background: #214BD1;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title h1 {
+            color: #102E78;
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #64748B;
+            font-size: 15px;
+        }
+
+        .primary-btn {
+            background: #2563EB;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            border: none;
+        }
+
+        .primary-btn:hover {
+            background: #1D4ED8;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #64748B;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 31px;
+            color: #1D4ED8;
+        }
+
+        /* TABLE SECTION */
+
+        .table-section {
+            margin-top: 35px;
+            border-top: 1px solid #E2E8F0;
+            padding-top: 25px;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            gap: 15px;
+        }
+
+        .table-heading h2 {
+            color: #102E78;
+            font-size: 24px;
+        }
+
+        /* FILTERS */
+
+        .filter-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-section label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .course-filter {
+            min-width: 165px;
+            padding: 11px 15px;
+            border: 1px solid #CBD5E1;
+            border-radius: 9px;
+            background: white;
+            color: #173B85;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .course-filter:focus {
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .count {
+            background: #E7EFFF;
+            color: #1747B5;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #EAF1FF;
+            color: #173B85;
+            padding: 15px;
+            text-align: left;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #E8EDF5;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #F8FAFC;
+        }
+
+        tbody tr:hover {
+            background: #F1F5FF;
+        }
+
+        td small {
+            color: #64748B;
+        }
+
+        /* STATUS */
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status.upcoming {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .status.ongoing {
+            background: #FEF3C7;
+            color: #B45309;
+        }
+
+        .status.completed {
+            background: #DCFCE7;
+            color: #15803D;
+        }
+
+        /* ACTION BUTTONS */
+
+        .action-forms {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .complete-btn {
+            border: none;
+            background: #DBEAFE;
+            color: #1D4ED8;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .complete-btn:hover {
+            background: #BFDBFE;
+        }
+
+        .reopen-btn {
+            border: none;
+            background: #F1F5F9;
+            color: #334155;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .reopen-btn:hover {
+            background: #E2E8F0;
+        }
+
+        .delete-btn {
+            background: #FEE2E2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .delete-btn:hover {
+            background: #FECACA;
+        }
+
+        /* EMPTY MESSAGE */
+
+        .empty {
+            padding: 45px;
+            text-align: center;
+            color: #64748B;
+            background: #F8FAFC;
+            border-radius: 12px;
+        }
+
+        .empty h3 {
+            margin-bottom: 10px;
+            color: #334155;
+        }
+
+        /* CONFIRMATION MODAL */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.55);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 15px;
+        }
+
+        .modal-box {
+            background: white;
+            width: 430px;
+            max-width: 100%;
+            padding: 35px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: modalAppear 0.25s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 20px;
+        }
+
+        .modal-icon.complete {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+
+        .modal-icon.reopen {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+
+        .modal-icon.delete {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .modal-box h2 {
+            color: #172554;
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .modal-box p {
+            color: #64748B;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .modal-box strong {
+            color: #1E293B;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .modal-actions button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #F1F5F9;
+            color: #334155;
+        }
+
+        .confirm-complete {
+            background: #16A34A;
+            color: white;
+        }
+
+        .confirm-reopen {
+            background: #2563EB;
+            color: white;
+        }
+
+        .confirm-delete {
+            background: #DC2626;
+            color: white;
+        }
+
+        /* TOAST */
+
+        .toast-message {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            min-width: 300px;
+            max-width: 400px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            z-index: 10000;
+            font-size: 15px;
+            animation: toastSlide 0.3s ease;
+        }
+
+        .toast-message.success,
+        .toast-message.complete-success,
+        .toast-message.delete-success {
+            border-left: 5px solid #16A34A;
+            color: #166534;
+        }
+
+        .toast-message.error {
+            border-left: 5px solid #DC2626;
+            color: #991B1B;
+        }
+
+        .toast-icon {
+            width: 27px;
+            height: 27px;
+            min-width: 27px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #DCFCE7;
+            font-weight: bold;
+        }
+
+        .toast-message button {
+            margin-left: auto;
+            border: none;
+            background: transparent;
+            font-size: 22px;
+            color: #64748B;
+            cursor: pointer;
+        }
+
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .main {
+                padding: 18px;
+            }
+
+            .page-title h1 {
+                font-size: 28px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-section {
+                width: 100%;
+            }
+
+            .course-filter {
+                flex: 1;
+                min-width: 130px;
+            }
+
+            .table-heading {
+                align-items: flex-start;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <a href="/dashboard" class="back-dashboard-btn">
+        Back to Dashboard
+    </a>
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-title">
+
+        <div>
+            <h1>🎓 Exam Management</h1>
+            <p>Manage examinations, schedules and student assessments</p>
+        </div>
+
+        <a href="{{ url_for('exam_management.create_exam') }}"
+           class="primary-btn">
+            + Create New Exam
+        </a>
+
+    </div>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>📚 Total Exams</p>
+            <h2 id="totalExams">{{ total_exams }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>🗓️ Upcoming Exams</p>
+            <h2 id="upcomingExams">{{ upcoming_exams }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>📝 Ongoing Exams</p>
+            <h2 id="ongoingExams">{{ ongoing_exams }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>✅ Completed Exams</p>
+            <h2 id="completedExams">{{ completed_exams }}</h2>
+        </div>
+
+    </section>
+
+    <!-- EXAMINATION LIST -->
+
+    <section class="table-section">
+
+        <div class="table-heading">
+
+            <h2>📋 Examination List</h2>
+
+            <!-- COURSE AND STATUS FILTERS -->
+
+            <div class="filter-section">
+
+                <label for="courseFilter">Course:</label>
+
+                <select id="courseFilter"
+                        class="course-filter"
+                        onchange="filterExams()">
+
+                    <option value="ALL">All Courses</option>
+                    <option value="UG">UG</option>
+                    <option value="PG">PG</option>
+
+                </select>
+
+                <label for="statusFilter">Status:</label>
+
+                <select id="statusFilter"
+                        class="course-filter"
+                        onchange="filterExams()">
+
+                    <option value="ALL">All Statuses</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="ongoing">Ongoing</option>
+                    <option value="completed">Completed</option>
+
+                </select>
+
+                <span class="count" id="examCount">
+                    {{ exams|length }} Exams
+                </span>
+
+            </div>
+
+        </div>
+
+        {% if exams %}
+
+        <div class="table-wrapper" id="tableWrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Exam Name</th>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Total Marks</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="examTableBody">
+
+                    {% for exam in exams %}
+
+                    <tr class="exam-row"
+                        data-course-type="{{ exam.course_type|upper }}"
+                        data-status="{{ exam.status|lower }}">
+
+                        <td>
+                            <strong>{{ exam.exam_name }}</strong>
+                            <br>
+                            <small>{{ exam.exam_type }}</small>
+                        </td>
+
+                        <td>
+                            {{ exam.course }}
+                            <br>
+                            <small>{{ exam.course_type }}</small>
+                        </td>
+
+                        <td>{{ exam.semester }}</td>
+
+                        <td>{{ exam.subject_name }}</td>
+
+                        <td>{{ exam.exam_date }}</td>
+
+                        <td>{{ exam.duration_minutes }} min</td>
+
+                        <td>{{ exam.total_marks }}</td>
+
+                        <td>
+                            <span class="status {{ exam.status|lower }}">
+                                {{ exam.status }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <div class="action-forms">
+
+                                {% if exam.status|lower == 'completed' %}
+
+                                <!-- REOPEN -->
+
+                                <button
+                                    type="button"
+                                    class="reopen-btn"
+                                    data-url="{{ url_for('exam_management.reopen_exam', exam_id=exam.id) }}"
+                                    data-name="{{ exam.exam_name }}"
+                                    onclick="openActionModal(this, 'reopen')">
+
+                                    ↻ Reopen
+
+                                </button>
+
+                                {% else %}
+
+                                <!-- MARK COMPLETED -->
+
+                                <button
+                                    type="button"
+                                    class="complete-btn"
+                                    data-url="{{ url_for('exam_management.complete_exam', exam_id=exam.id) }}"
+                                    data-name="{{ exam.exam_name }}"
+                                    onclick="openActionModal(this, 'complete')">
+
+                                    ✓ Mark Completed
+
+                                </button>
+
+                                {% endif %}
+
+                                <!-- DELETE -->
+
+                                <button
+                                    type="button"
+                                    class="delete-btn"
+                                    data-url="{{ url_for('exam_management.delete_exam', exam_id=exam.id) }}"
+                                    data-name="{{ exam.exam_name }}"
+                                    onclick="openActionModal(this, 'delete')">
+
+                                    🗑 Delete
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- NO FILTER RESULTS -->
+
+        <div class="empty" id="noFilterResults"
+             style="display:none;">
+
+            <h3>No Exams Found</h3>
+
+            <p>
+                There are no examinations matching your selected filters.
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+
+            <h3>No Exams Created Yet</h3>
+
+            <p>Create your first examination to get started.</p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- CONFIRMATION MODAL -->
+
+<div class="modal-overlay" id="actionModal">
+
+    <div class="modal-box">
+
+        <div class="modal-icon" id="modalIcon">
+            ✓
+        </div>
+
+        <h2 id="modalTitle">Confirm Action?</h2>
+
+        <p id="modalMessage">
+            Are you sure?
+        </p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="cancel-btn"
+                    onclick="closeActionModal()">
+
+                Cancel
+
+            </button>
+
+            <form id="actionForm" method="POST">
+
+                <button type="submit"
+                        class="confirm-complete"
+                        id="confirmActionBtn">
+
+                    Confirm
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% for category, message in messages %}
+
+        <div class="toast-message {{ category }}">
+
+            <span class="toast-icon">
+
+                {% if category in [
+                    'success',
+                    'complete-success',
+                    'delete-success'
+                ] %}
+
+                    ✓
+
+                {% else %}
+
+                    ✕
+
+                {% endif %}
+
+            </span>
+
+            <span>{{ message }}</span>
+
+            <button type="button"
+                    onclick="this.parentElement.remove()">
+
+                ×
+
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+{% endwith %}
+
+
+<script>
+
+/* =====================================
+   COURSE AND STATUS FILTER
+===================================== */
+
+function filterExams() {
+
+    const selectedCourse =
+        document.getElementById("courseFilter").value;
+
+    const selectedStatus =
+        document.getElementById("statusFilter").value;
+
+    const rows =
+        document.querySelectorAll(".exam-row");
+
+    let total = 0;
+    let upcoming = 0;
+    let ongoing = 0;
+    let completed = 0;
+    let visibleCount = 0;
+
+    rows.forEach(function(row) {
+
+        const courseType = row.dataset.courseType;
+        const status = row.dataset.status;
+
+        // COURSE FILTER
+
+        const courseMatch =
+            selectedCourse === "ALL" ||
+            courseType === selectedCourse;
+
+        // STATUS FILTER
+
+        const statusMatch =
+            selectedStatus === "ALL" ||
+            status === selectedStatus;
+
+        // UPDATE DASHBOARD STATISTICS BASED ON COURSE
+
+        if (courseMatch) {
+
+            total++;
+
+            if (status === "upcoming") {
+                upcoming++;
+            }
+
+            else if (status === "ongoing") {
+                ongoing++;
+            }
+
+            else if (status === "completed") {
+                completed++;
+            }
+
+        }
+
+        // APPLY BOTH FILTERS TO TABLE
+
+        const showRow = courseMatch && statusMatch;
+
+        row.style.display = showRow ? "" : "none";
+
+        if (showRow) {
+            visibleCount++;
+        }
+
+    });
+
+    // UPDATE STATISTICS
+
+    document.getElementById("totalExams").textContent = total;
+
+    document.getElementById("upcomingExams").textContent =
+        upcoming;
+
+    document.getElementById("ongoingExams").textContent =
+        ongoing;
+
+    document.getElementById("completedExams").textContent =
+        completed;
+
+    // UPDATE EXAM COUNT
+
+    document.getElementById("examCount").textContent =
+        visibleCount +
+        (visibleCount === 1 ? " Exam" : " Exams");
+
+    // EMPTY MESSAGE
+
+    const noResults =
+        document.getElementById("noFilterResults");
+
+    const tableWrapper =
+        document.getElementById("tableWrapper");
+
+    if (noResults) {
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    if (tableWrapper) {
+        tableWrapper.style.display =
+            visibleCount === 0 ? "none" : "block";
+    }
+
+}
+
+
+/* =====================================
+   ESCAPE HTML
+===================================== */
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[char];
+
+    });
+
+}
+
+
+/* =====================================
+   OPEN CONFIRMATION MODAL
+===================================== */
+
+function openActionModal(button, actionType) {
+
+    const modal =
+        document.getElementById("actionModal");
+
+    const form =
+        document.getElementById("actionForm");
+
+    const title =
+        document.getElementById("modalTitle");
+
+    const message =
+        document.getElementById("modalMessage");
+
+    const icon =
+        document.getElementById("modalIcon");
+
+    const confirmButton =
+        document.getElementById("confirmActionBtn");
+
+    const examName = button.dataset.name;
+
+    // SET FORM ACTION
+
+    form.action = button.dataset.url;
+
+    // COMPLETE
+
+    if (actionType === "complete") {
+
+        title.textContent =
+            "Mark Exam as Completed?";
+
+        message.innerHTML =
+            'Are you sure you want to mark <strong>' +
+            escapeHTML(examName) +
+            '</strong> as completed?';
+
+        icon.textContent = "✓";
+        icon.className = "modal-icon complete";
+
+        confirmButton.textContent = "Yes, Complete";
+        confirmButton.className = "confirm-complete";
+
+    }
+
+    // REOPEN
+
+    else if (actionType === "reopen") {
+
+        title.textContent =
+            "Reopen Examination?";
+
+        message.innerHTML =
+            'Do you want to reopen <strong>' +
+            escapeHTML(examName) +
+            '</strong>? Its status will be recalculated.';
+
+        icon.textContent = "↻";
+        icon.className = "modal-icon reopen";
+
+        confirmButton.textContent = "Yes, Reopen";
+        confirmButton.className = "confirm-reopen";
+
+    }
+
+    // DELETE
+
+    else if (actionType === "delete") {
+
+        title.textContent =
+            "Delete Examination?";
+
+        message.innerHTML =
+            'Are you sure you want to delete <strong>' +
+            escapeHTML(examName) +
+            '</strong>? This action cannot be undone.';
+
+        icon.textContent = "🗑";
+        icon.className = "modal-icon delete";
+
+        confirmButton.textContent = "Yes, Delete";
+        confirmButton.className = "confirm-delete";
+
+    }
+
+    modal.style.display = "flex";
+
+}
+
+
+/* =====================================
+   CLOSE MODAL
+===================================== */
+
+function closeActionModal() {
+
+    document.getElementById("actionModal").style.display =
+        "none";
+
+}
+
+
+/* =====================================
+   CLICK OUTSIDE MODAL
+===================================== */
+
+document.getElementById("actionModal").addEventListener(
+    "click",
+    function(event) {
+
+        if (event.target === this) {
+            closeActionModal();
+        }
+
+    }
+);
+
+
+/* =====================================
+   ESCAPE KEY
+===================================== */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        closeActionModal();
+    }
+
+});
+
+
+/* =====================================
+   AUTO HIDE TOAST
+===================================== */
+
+setTimeout(function() {
+
+    document.querySelectorAll(".toast-message").forEach(
+        function(toast) {
+
+            toast.style.transition = "opacity 0.4s ease";
+            toast.style.opacity = "0";
+
+            setTimeout(function() {
+                toast.remove();
+            }, 400);
+
+        }
+    );
+
+}, 3500);
+
+
+/* INITIAL FILTER */
+
+document.addEventListener("DOMContentLoaded", function() {
+    filterExams();
+});
+
+</script>
+
+</body>
+</html>
